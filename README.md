@@ -32,7 +32,7 @@ This repository tracks my hands-on path to becoming a **DevOps Engineer**. Each 
 
 | # | Module | What it covers | Status |
 |---|---|---|---|
-| 01 | **Linux** | File system, permissions, users, processes, networking, package management | ✅ Done |
+| 01 | **[Linux](01-linux)** | File system, permissions, users, processes, networking, package management | ✅ Done |
 | 02 | **[Git & GitHub](https://github.com/suji2826/git-github-learning)** | Branching, merge conflicts, PRs, rebase, cherry-pick, revert, reflog, tags & releases | ✅ Done |
 | 03 | **[Shell Scripting](03-shell-scripting)** | Functions, strict mode, text processing, automation scripts, cron | 🔄 In progress |
 | 04 | **Docker** | Images, containers, Dockerfiles, volumes, networks, Docker Compose | ⏳ Next |
