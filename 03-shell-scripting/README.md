@@ -99,6 +99,8 @@ sudo ./scripts/user-setup.sh practice/users.csv        # apply
 
 > 💡 Without strict mode a failed `cp` is ignored and the script keeps "deploying" with missing files. With it, the script stops at the first error — exactly what you want in CI/CD.
 
+---
+
 ## 📘 Day 2 — Text Processing, Arrays, `case` & `while read`
 
 ### Text processing toolkit
