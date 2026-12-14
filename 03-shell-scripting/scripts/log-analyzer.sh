@@ -73,4 +73,4 @@ echo "Top $TOP paths:"
 awk '{print $7}' "$LOG" | sort | uniq -c | sort -rn | awk -v n="$TOP" 'NR <= n { printf "  %-16s %s hits\n", $2, $1 }'
 line
 echo "Server errors (5xx):"
-awk '$9 ~ /^5/ { gsub(/[\[\"]/, ""); printf "  %s  %-14s %-6s %-16s %s\n", $4, $1, $6, $7, $9 }' "$LOG"
+awk '$9 ~ /^5/ { gsub(/[\["]/, ""); printf "  %s  %-14s %-6s %-16s %s\n", $4, $1, $6, $7, $9 }' "$LOG"

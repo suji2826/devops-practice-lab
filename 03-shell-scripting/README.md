@@ -30,11 +30,16 @@ Shell scripts are the glue of DevOps: health checks, backups, deployments, log a
 03-shell-scripting/
 ├── scripts/
 │   ├── health-check.sh   # CPU / memory / disk monitor with alerts
-│   └── backup.sh         # timestamped, verified backups with retention
+│   ├── backup.sh         # timestamped, verified backups with retention
+│   ├── log-analyzer.sh   # access-log report: error rate, top IPs, 5xx errors
+│   └── user-setup.sh     # bulk user & group creation from CSV (dry-run, idempotent)
 ├── practice/
 │   ├── args-demo.sh      # functions, arguments, defaults
 │   ├── no-strict.sh      # what happens without strict mode
-│   └── strict.sh         # same script with set -euo pipefail
+│   ├── strict.sh         # same script with set -euo pipefail
+│   ├── arrays-case.sh    # indexed & associative arrays, case
+│   ├── sample-access.log # Nginx-style access log for practice
+│   └── users.csv         # sample input for user-setup.sh
 └── screenshots/
 ```
 
@@ -46,6 +51,8 @@ Shell scripts are the glue of DevOps: health checks, backups, deployments, log a
 |---|---|---|
 | [`health-check.sh`](scripts/health-check.sh) | Checks CPU, memory and disk usage against limits, logs results, exits `1` on alerts | functions, default args, regex validation, `vmstat`/`free`/`df` + `awk`, arithmetic, `tee` logging, exit codes |
 | [`backup.sh`](scripts/backup.sh) | Creates a timestamped `.tar.gz`, verifies it, deletes backups older than N days | argument validation, parameter expansion, `trap ... ERR` cleanup, `tar`, `find -mtime -delete` |
+| [`log-analyzer.sh`](scripts/log-analyzer.sh) | Turns an access log into a report: totals, unique IPs, error rate, status codes, top IPs/paths, 5xx errors | `while read`, `case` patterns, associative arrays, `awk`, `sort \| uniq -c`, `printf` |
+| [`user-setup.sh`](scripts/user-setup.sh) | Creates users and groups in bulk from a CSV, with `--dry-run` preview; safe to re-run | `IFS=, read`, regex validation, `getent` / `id` checks, arrays, `$EUID` sudo check, idempotency |
 
 ### Usage
 
@@ -56,6 +63,11 @@ Shell scripts are the glue of DevOps: health checks, backups, deployments, log a
 
 ./scripts/backup.sh ~/demo-app             # backup to ~/backups, keep 7 days
 ./scripts/backup.sh ~/demo-app ~/backups 3
+
+./scripts/log-analyzer.sh practice/sample-access.log 3
+
+./scripts/user-setup.sh practice/users.csv --dry-run   # preview, no changes
+sudo ./scripts/user-setup.sh practice/users.csv        # apply
 ```
 
 ---
@@ -86,6 +98,43 @@ Shell scripts are the glue of DevOps: health checks, backups, deployments, log a
 | `-o pipefail` | A pipeline fails if **any** command in it fails |
 
 > 💡 Without strict mode a failed `cp` is ignored and the script keeps "deploying" with missing files. With it, the script stops at the first error — exactly what you want in CI/CD.
+
+## 📘 Day 2 — Text Processing, Arrays, `case` & `while read`
+
+### Text processing toolkit
+
+| Tool | Used for | Example |
+|---|---|---|
+| `grep` / `grep -E` | Find matching lines (regex) | `grep -E '" (4\|5)[0-9]{2} ' access.log` |
+| `awk` | Pick columns, filter, calculate | `awk '{ sum += $10 } END { print sum }'` |
+| `sed` | Replace text / print line ranges | `sed 's/old/new/g'` |
+| `cut` | Split by a delimiter | `cut -d' ' -f1,9` |
+| `sort \| uniq -c \| sort -rn` | **Top-N pattern** — count and rank | most frequent IPs |
+
+**Nginx access-log fields used by `awk`:**
+
+```
+192.168.1.10 - - [12/Dec/2026:10:00:01 +0530] "GET /index.html HTTP/1.1" 200 512
+     $1                    $4                  $6      $7                 $9  $10
+     IP                   date               method   path             status bytes
+```
+
+### Arrays & `case`
+
+| Syntax | Meaning |
+|---|---|
+| `arr=("a" "b")`, `arr+=("c")` | Indexed array, append |
+| `${arr[0]}`, `${arr[@]}`, `${#arr[@]}`, `${!arr[@]}` | Element, all, count, indexes |
+| `declare -A map=([ssh]=22)` | Associative array (key → value) |
+| `case $x in 2??) ;; a\|b) ;; *) ;; esac` | Pattern matching instead of long `if/elif` chains |
+
+### DevOps concepts
+
+- **Dry run** — show exactly what would change before changing anything (`--dry-run`).
+- **Idempotency** — running a script again gives the same result; existing users and groups are detected and skipped, so it is safe to re-run.
+- **Fail safely** — reject invalid input (`Bad User`), refuse to modify the system without `sudo`, use exit code `2` for misuse.
+
+> 💡 With `set -o pipefail`, `... | head -n 5` can fail with SIGPIPE on large inputs, so the scripts use `awk 'NR <= n'` for top-N output instead.
 
 ---
 
@@ -121,6 +170,41 @@ Missing arguments show usage, a non-existent folder is rejected with exit `2`, a
 
 ![Backup validation](screenshots/06-backup-validation.png)
 
+
+### 7. Text Processing
+`grep -E` finds 4xx/5xx lines, `awk` + `sort | uniq -c | sort -rn` ranks IPs, `awk` sums bytes, `sed` masks an IP, `cut` extracts fields.
+
+![Text processing](screenshots/07-text-processing.png)
+
+### 8. Arrays & `case`
+Indexed array (add, count, loop with indexes), associative array of service ports, and a `case`-based deploy switch that rejects unknown environments with exit `2`.
+
+![Arrays and case](screenshots/08-arrays-case.png)
+
+### 9. Log Analyzer Report
+20 requests analysed: 35% error rate, status-code breakdown, top 3 IPs and paths, and every 5xx error with timestamp.
+
+![Log analyzer report](screenshots/09-log-analyzer.png)
+
+Input validation — missing arguments, a missing file and a non-numeric `top_n` are all rejected with exit `2`:
+
+![Log analyzer validation](screenshots/09b-log-analyzer-validation.png)
+
+### 10. User Setup — Dry Run
+Shows every `groupadd` / `useradd` it would run, flags the invalid name, skips existing users and duplicates — and refuses to apply without `sudo`.
+
+![User setup dry run](screenshots/10-user-setup-dry-run.png)
+
+### 11. User Setup — Apply
+Users and groups created for real; `id` and `getent` confirm membership.
+
+![User setup apply](screenshots/11-user-setup-apply.png)
+
+### 12. User Setup — Idempotent Re-run
+Running the same CSV again changes nothing: `Created : 0`, everything skipped.
+
+![User setup idempotent](screenshots/12-user-setup-idempotent.png)
+
 ---
 
 ## 🎤 Interview Questions
@@ -135,6 +219,11 @@ Missing arguments show usage, a non-existent folder is rejected with exit `2`, a
 5. **What does `trap` do?** Runs a command when the script receives a signal or hits an error/exit — used for cleanup.
 6. **Why return different exit codes?** So monitoring tools and CI pipelines can tell "problem found" (1) from "used wrongly" (2).
 7. **How do you delete files older than 7 days?** `find /path -mtime +7 -delete`.
+8. **How do you find the top 5 IPs in an access log?** `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5`.
+9. **Indexed vs associative arrays?** Indexed arrays use numbers (`arr[0]`); associative arrays (`declare -A`) use string keys like a dictionary.
+10. **What does idempotent mean?** Running a script many times gives the same result as running it once — it checks the current state before changing anything.
+11. **Why add a `--dry-run` mode?** To preview changes safely before touching real systems, especially in production.
+12. **`sed` vs `sed -i`?** Without `-i` the change is only printed; with `-i` the file itself is edited.
 
 </details>
 
@@ -143,7 +232,7 @@ Missing arguments show usage, a non-existent folder is rejected with exit `2`, a
 ## 🗓️ Progress
 
 - [x] **Day 1** — Functions, arguments, strict mode, validation · `health-check.sh`, `backup.sh`
-- [ ] **Day 2** — `grep` / `awk` / `sed`, arrays, `case`, `while read` · log analyzer, user setup
+- [x] **Day 2** — `grep` / `awk` / `sed`, arrays, `case`, `while read` · `log-analyzer.sh`, `user-setup.sh`
 - [ ] **Day 3** — `trap`, cron, `getopts`, `curl` + `jq`, ShellCheck · service monitor
 
 ---
