@@ -34,8 +34,9 @@ Most servers, containers and cloud VMs run Linux. Docker images, Kubernetes node
 12. [Logs](#-logs)
 13. [Redirection & Pipes](#-redirection--pipes)
 14. [Real-World Troubleshooting](#-real-world-troubleshooting)
-15. [Interview Questions](#-interview-questions)
-16. [Quick Cheat Sheet](#-quick-cheat-sheet)
+15. [Screenshots](#-screenshots)
+16. [Interview Questions](#-interview-questions)
+17. [Quick Cheat Sheet](#-quick-cheat-sheet)
 
 ---
 
@@ -350,6 +351,52 @@ ls -l deploy.sh && chmod +x deploy.sh
 chmod 600 ~/.ssh/id_ed25519
 ```
 </details>
+
+---
+
+## 📸 Screenshots
+
+Every screenshot below was captured on Ubuntu (WSL) while practicing this module.
+
+### 1. File System
+Created a project folder structure with brace expansion and viewed it with `tree`.
+
+![File system](screenshots/01-filesystem.png)
+
+### 2. Permissions
+New file starts as `644` (`-rw-r--r--`), becomes executable with `755`, then private with `600` — the permission used for SSH keys.
+
+![Permissions](screenshots/02-permissions.png)
+
+### 3. Users & Groups
+Created a user and a group, added the user with `usermod -aG`, verified with `id` and `getent`, then cleaned up.
+
+![Users and groups](screenshots/03-users-groups.png)
+
+### 4. Processes & Jobs
+Started a background job, found its PID with `pgrep`, and stopped it with `kill %1`.
+
+![Processes](screenshots/04-processes.png)
+
+### 5. Disk & Memory
+Filesystem usage with `df -h`, RAM and swap with `free -h`, load average with `uptime`, and the biggest folders with `du | sort -rh`.
+
+![Disk and memory](screenshots/05-disk-memory.png)
+
+### 6. Networking — Open Ports
+`ss -tuln` shows listening ports: SSH `22`, MySQL `3306`, Redis `6379` and DNS `53`.
+
+![Networking](screenshots/06-networking.png)
+
+### 7. Services — Nginx
+Installed Nginx and confirmed the service is `active (running)` with its master and worker processes.
+
+![Nginx service](screenshots/07-packages-services.png)
+
+### 8. Text Processing & Redirection
+Nginx answers `HTTP 200` on localhost; `cut | sort | head` lists users, `grep -c` counts bash users, and `>` / `2>` split normal output and errors into separate files.
+
+![Text processing and redirection](screenshots/08-grep-pipes.png)
 
 ---
 
