@@ -34,8 +34,8 @@ This repository tracks my hands-on path to becoming a **DevOps Engineer**. Each 
 |---|---|---|---|
 | 01 | **[Linux](01-linux)** | File system, permissions, users, processes, networking, package management | ✅ Done |
 | 02 | **[Git & GitHub](https://github.com/suji2826/git-github-learning)** | Branching, merge conflicts, PRs, rebase, cherry-pick, revert, reflog, tags & releases | ✅ Done |
-| 03 | **[Shell Scripting](03-shell-scripting)** | Functions, strict mode, text processing, automation scripts, cron | 🔄 In progress |
-| 04 | **Docker** | Images, containers, Dockerfiles, volumes, networks, Docker Compose | ⏳ Next |
+| 03 | **[Shell Scripting](03-shell-scripting)** | Functions, strict mode, text processing, automation scripts, cron | ✅ Done |
+| 04 | **Docker** | Images, containers, Dockerfiles, volumes, networks, Docker Compose | 🔄 In progress |
 | 05 | **CI/CD** | GitHub Actions pipelines: build, test, push images | ⏳ |
 | 06 | **AWS** | EC2, IAM, S3, VPC | ⏳ |
 | 07 | **Terraform** | Infrastructure as Code on AWS | ⏳ |
